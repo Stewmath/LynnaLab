@@ -112,16 +112,15 @@ public unsafe class EmulatorRenderer : Frame, IDisposable
         ImGui.BeginGroup();
 
         RenderRibbon();
+
+        ImGui.BeginChild("Emu Screen", new Vector2(160, 144) * Scale);
+
         if (focusGame)
         {
             ImGui.SetKeyboardFocusHere();
             focusGame = false;
         }
         renderWidget.Render();
-
-        #if DEBUG
-        ImGui.Text($"FPS: {renderWidget.FramesPerSecond:F1}");
-        #endif
 
         SameBoy.GBKeyMask mask = 0;
         bool turbo = false;
@@ -155,6 +154,13 @@ public unsafe class EmulatorRenderer : Frame, IDisposable
             // Don't let audio stream fall behind
             SDL3.SDL_ClearAudioStream(audioStream);
         }
+
+
+        ImGui.EndChild();
+
+        #if DEBUG
+        ImGui.Text($"FPS: {renderWidget.FramesPerSecond:F1}");
+        #endif
 
         ImGui.EndGroup();
     }
