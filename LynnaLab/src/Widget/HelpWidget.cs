@@ -41,7 +41,7 @@ public class HelpWidget
     // Public methods
     // ================================================================================
 
-    public void Render(Vector2? childSize = null)
+    public void Render(Vector2? childSize = null, bool isTemporaryWindow = false)
     {
         if (childSize == null)
             childSize = Vector2.Zero;
@@ -58,6 +58,16 @@ public class HelpWidget
         if (ImGui.Button("Forward"))
             ForwardNode();
         ImGui.EndDisabled();
+
+        if (isTemporaryWindow)
+        {
+            ImGui.SameLine();
+            if (ImGui.Button("Open in window"))
+            {
+                Top.HelpWindow.HelpWidget.NavigateToNode(currentNode.filename);
+                Top.HelpWindow.Focus();
+            }
+        }
 
         // Making a different child per-filename gives us automatic saving of the scroll position.
         ImGui.BeginChild(currentNode.filename, (Vector2)childSize);

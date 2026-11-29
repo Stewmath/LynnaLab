@@ -435,7 +435,7 @@ public static class ImGuiLL
 
         if (ImGui.BeginPopup("Help Popup"))
         {
-            popupHelpWidget.Render(ImGuiX.Unit(700.0f, 800.0f));
+            popupHelpWidget.Render(ImGuiX.Unit(700.0f, 800.0f), isTemporaryWindow: true);
             ImGui.EndPopup();
         }
     }

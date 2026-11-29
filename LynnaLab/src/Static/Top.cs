@@ -175,6 +175,8 @@ public static class Top
     public static RgbaTexture FaroresMemoryTexture { get; private set; }
     public static RgbaTexture FaroresMemoryOpenTexture { get; private set; }
 
+    public static HelpWindow HelpWindow { get { return helpWindow; } }
+
     // Private properties
     private static ProjectWorkspace Workspace { get; set; }
 
