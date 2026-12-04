@@ -865,17 +865,18 @@ public class EmulatorManager : Frame, IDisposable
         Action<int, byte> writeByte;
         int length;
 
+        Func<int, GbPointer> getPtr;
+
         if (memoryIndex == 0) // System bus
         {
-            var getPtr = (int i) => new GbPointer(i, OraclesEmulator.DefaultBank(i));
-            readByte = (i) => Emulator.Snapshot.ReadByte(getPtr(i));
-            writeByte = (i, b) => Emulator.Snapshot.WriteByte(getPtr(i), b);
+            getPtr = (int i) => new GbPointer(i, OraclesEmulator.DefaultBank(i));
             length = 0x10000;
         }
         else if (memoryIndex == 1) // WRAM
         {
-            readByte = (i) => Emulator.Snapshot.Wram[i];
-            writeByte = (i, b) => Emulator.Snapshot.WriteWram(i, b);
+            getPtr = (int i) => i < 0x1000
+                ? new GbPointer(0xc000 + (i & 0xfff), 0)
+                : new GbPointer(0xd000 + (i & 0xfff), (short)(i >> 12));
             length = 0x8000;
         }
         else
@@ -883,8 +884,17 @@ public class EmulatorManager : Frame, IDisposable
             throw new Exception();
         }
 
-        ImGui.BeginChild($"Hex {options[memoryIndex]}");
-        ImGuiX.HexEditor("Memory", readByte, writeByte, length,
+        readByte = (i) => Emulator.Snapshot.ReadByte(getPtr(i));
+        writeByte = (i, b) => Emulator.Snapshot.WriteByte(getPtr(i), b);
+
+        var style = ImGui.GetStyle();
+        float barHeight = ImGui.GetTextLineHeight()
+                          + style.SeparatorSize
+                          + style.ItemSpacing.Y * 2;
+
+        ImGui.BeginChild($"Hex {options[memoryIndex]}", ImGui.GetContentRegionAvail() - new Vector2(0.0f, barHeight));
+
+        int addr = ImGuiX.HexEditor("Memory", readByte, writeByte, length,
             addressEvaluator: (s) =>
             {
                 // If it's a hex number, try to parse it directly. Must do this because while
@@ -914,6 +924,14 @@ public class EmulatorManager : Frame, IDisposable
             });
 
         ImGui.EndChild();
+
+        ImGui.Separator();
+
+        if (addr != -1)
+        {
+            string desc = Emulator.DescribeAddress(getPtr(addr));
+            ImGui.Text($"{addr:X4}: {desc}");
+        }
     }
 
     // TODO: Write at vblank only

@@ -634,7 +634,7 @@ public static class ImGuiX
 
     static _HexEditorState HexEditorState = new();
 
-    public static void HexEditor(string name, Func<int, byte> readByte, Action<int, byte> writeByte,
+    public static int HexEditor(string name, Func<int, byte> readByte, Action<int, byte> writeByte,
                                  int numBytes, int startAddress = 0, Func<string, int?> addressEvaluator = null)
     {
         int bytesPerLine = 16;
@@ -864,6 +864,10 @@ public static class ImGuiX
                 return false;
             });
         }
+
+        if (!thisWidgetFocused)
+            return -1;
+        return state.currentFocusedByte;
     }
 
     // ================================================================================
