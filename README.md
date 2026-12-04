@@ -8,6 +8,12 @@ setup instructions!
 
 ## Features
 
+### Live debugger
+
+Run your game live within LynnaLab with an object viewer, flag editing, memory editor, text debugger, and more!
+
+![](images/preview-debugger.png)
+
 ### Easy room layout editing
 
 You can edit a room by drawing a single tile at the desired position, or copying a range of tiles at
